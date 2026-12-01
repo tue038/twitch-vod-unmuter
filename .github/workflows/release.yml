@@ -1,0 +1,80 @@
+name: Release
+
+# Ao enviar uma tag "vX.Y.Z", baixa da loja da Mozilla o .xpi assinado dessa versão
+# e cria a release no GitHub com ele anexado e as notas do CHANGELOG.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  AMO_SLUG: vod-unmuter-for-twitch
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir a versão
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          MANIFEST="$(jq -r .version manifest.json)"
+          if [ "$VERSION" != "$MANIFEST" ]; then
+            echo "::error::A tag $GITHUB_REF_NAME não bate com a versão do manifest.json ($MANIFEST)"
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "XPI=vod_unmuter_for_twitch-$VERSION.xpi" >> "$GITHUB_ENV"
+
+      - name: Baixar o .xpi assinado da loja
+        run: |
+          API="https://addons.mozilla.org/api/v5/addons/addon/$AMO_SLUG/versions/$VERSION/"
+          if ! INFO="$(curl -fsSL "$API")"; then
+            echo "::error::A versão $VERSION ainda não está publicada (ou aprovada) em addons.mozilla.org"
+            exit 1
+          fi
+          URL="$(jq -r .file.url <<<"$INFO")"
+          EXPECTED="$(jq -r .file.hash <<<"$INFO" | sed 's/^sha256://')"
+          curl -fsSL -o "$XPI" "$URL"
+          ACTUAL="$(sha256sum "$XPI" | cut -d' ' -f1)"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then
+            echo "::error::SHA-256 do arquivo baixado não confere com o informado pela loja"
+            exit 1
+          fi
+          unzip -l "$XPI" | grep -q "META-INF/mozilla.rsa" || { echo "::error::O .xpi não está assinado"; exit 1; }
+          echo "SHA256=$ACTUAL" >> "$GITHUB_ENV"
+
+      - name: Montar as notas da release
+        run: |
+          CHANGES="$(awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md)"
+          cat > notes.md <<EOF
+          ## Instalação
+
+          - **Recomendado:** instale pela [loja do Firefox](https://addons.mozilla.org/firefox/addon/$AMO_SLUG/). Fica instalada de vez e se atualiza sozinha.
+          - **Ou:** baixe o \`$XPI\` abaixo e arraste para a janela do Firefox. É o mesmo arquivo assinado pela Mozilla que está na loja.
+
+          Requer Firefox 140 ou mais novo (computador) ou Firefox para Android.
+
+          ## Novidades da $VERSION
+          $CHANGES
+
+          ---
+
+          **English:** install from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/$AMO_SLUG/) (recommended, auto-updates) or drag the Mozilla-signed \`.xpi\` below into a Firefox window. See [CHANGELOG.md](CHANGELOG.md) for details.
+
+          SHA-256: \`$SHA256\`
+          EOF
+          cat notes.md
+
+      - name: Criar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "$XPI" \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file notes.md \
+            --verify-tag

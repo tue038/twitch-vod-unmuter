@@ -102,6 +102,19 @@ de trechos, o cache das recargas e a rede de segurança sem abrir o navegador.
 
 A cada push, o GitHub Actions roda os testes e o lint automaticamente.
 
+### Publicar uma versão nova
+
+1. Aumente `version` no `manifest.json` (e no `package.json`) e descreva as mudanças no `CHANGELOG.md`.
+2. Rode `npm run build` e envie o zip em addons.mozilla.org. Espere a versão ser aprovada.
+3. Crie e envie a tag:
+   ```bash
+   git tag v1.0.2
+   git push origin v1.0.2
+   ```
+
+O workflow `release.yml` baixa da loja o `.xpi` assinado daquela versão, confere o SHA-256 e
+cria a release no GitHub com o arquivo anexado e as notas do CHANGELOG.
+
 ### Estrutura
 
 ```
