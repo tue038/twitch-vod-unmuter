@@ -1,22 +1,39 @@
-# VOD Unmuter for Twitch
+<div align="center">
 
-[![Firefox Add-ons](https://img.shields.io/amo/v/vod-unmuter-for-twitch?label=Firefox%20Add-ons&logo=firefoxbrowser&logoColor=white&color=FF7139)](https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/)
-[![Users](https://img.shields.io/amo/users/vod-unmuter-for-twitch)](https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/)
-![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)
-![License MPL 2.0](https://img.shields.io/badge/license-MPL%202.0-blue)
+<img src="icons/icon.svg" width="96" height="96" alt="">
 
-A Firefox and Chrome extension that replaces muted segments in Twitch VODs with their original-audio
-versions while they are still on Twitch's servers, and highlights the recovered segments on the
-player's seekbar. Works on Firefox (desktop and Android) and on Chrome, Edge, Brave, Opera and other
-Chromium-based browsers.
+<h1>VOD Unmuter for Twitch</h1>
 
-**[➜ Get it on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/)** · [Leia em português](README.md)
+<p>Recovers the muted audio in Twitch VODs and shows on the seekbar which segments got their sound back.</p>
 
-<p align="center">
-  <img src="docs/popup-light.png" alt="Extension popup, light theme" width="340">
-  &nbsp;&nbsp;
-  <img src="docs/popup-dark.png" alt="Extension popup, dark theme" width="340">
+<p>
+  <a href="https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/"><img src="https://img.shields.io/badge/Firefox-Get%20the%20add--on-FF7139?style=for-the-badge&logo=firefoxbrowser&logoColor=white" alt="Get it for Firefox"></a>
+  &nbsp;
+  <a href="https://github.com/tue038/twitch-vod-unmuter/releases/latest"><img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Brave-Download-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Download for Chrome, Edge and Brave"></a>
 </p>
+
+<p>
+  <a href="https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/"><img src="https://img.shields.io/amo/v/vod-unmuter-for-twitch?label=Firefox%20Add-ons&color=FF7139" alt="Firefox Add-ons"></a>
+  <a href="https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/"><img src="https://img.shields.io/amo/users/vod-unmuter-for-twitch?label=users" alt="Users"></a>
+  <a href="https://github.com/tue038/twitch-vod-unmuter/releases/latest"><img src="https://img.shields.io/github/v/release/tue038/twitch-vod-unmuter?label=release" alt="Release"></a>
+  <a href="https://github.com/tue038/twitch-vod-unmuter/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/tue038/twitch-vod-unmuter/ci.yml?branch=main&label=tests" alt="Tests"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MPL%202.0-blue" alt="MPL 2.0"></a>
+</p>
+
+<p><a href="README.md">Leia em português</a></p>
+
+<img src="docs/popup-light.png" alt="Extension popup, light theme" width="340">
+&nbsp;&nbsp;
+<img src="docs/popup-dark.png" alt="Extension popup, dark theme" width="340">
+
+</div>
+
+## Browsers
+
+| Browser | How to install | Updates |
+|---|---|---|
+| **Firefox** (desktop and Android) | [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/) | automatic |
+| **Chrome, Edge, Brave, Opera** and other Chromium-based browsers | [Zip on the Releases page](https://github.com/tue038/twitch-vod-unmuter/releases/latest) ([steps](#chrome-edge-brave-and-opera)) | manual |
 
 ## Features
 
@@ -44,22 +61,22 @@ Chromium-based browsers.
 
 ## Installation
 
-### From Firefox Add-ons (recommended)
+### Firefox
 
-Install it from the official listing:
+Install it from the official store:
 **[addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch](https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/)**
 
 This is the Mozilla-signed build: it stays installed and updates automatically. Works on
 Firefox 140+ for desktop and on Firefox for Android.
 
-The same signed `.xpi` is also attached to each [release](../../releases/latest): drag it into a
+The same signed `.xpi` is also attached to each [release](https://github.com/tue038/twitch-vod-unmuter/releases/latest): drag it into a
 Firefox window to install. Updates still arrive through the store.
 
 ### Chrome, Edge, Brave and Opera
 
 The Chrome version is not on the Chrome Web Store yet. To install it:
 
-1. From the [Releases](../../releases/latest) page, download `vod_unmuter_for_twitch-chrome-X.Y.Z.zip`
+1. From the [Releases](https://github.com/tue038/twitch-vod-unmuter/releases/latest) page, download `vod_unmuter_for_twitch-chrome-X.Y.Z.zip`
    and unzip it into a folder you will keep.
 2. Open `chrome://extensions` (`edge://extensions` on Edge) and turn on **Developer mode**.
 3. Click **Load unpacked** and pick the unzipped folder.
