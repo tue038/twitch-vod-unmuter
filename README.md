@@ -2,11 +2,13 @@
 
 [![Firefox Add-ons](https://img.shields.io/amo/v/vod-unmuter-for-twitch?label=Firefox%20Add-ons&logo=firefoxbrowser&logoColor=white&color=FF7139)](https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/)
 [![Usuários](https://img.shields.io/amo/users/vod-unmuter-for-twitch?label=usu%C3%A1rios)](https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/)
+![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)
 ![Licença MPL 2.0](https://img.shields.io/badge/licen%C3%A7a-MPL%202.0-blue)
 
-Extensão para Firefox que troca os trechos mutados dos VODs da Twitch pelas versões com o áudio
+Extensão para Firefox e Chrome que troca os trechos mutados dos VODs da Twitch pelas versões com o áudio
 original, enquanto elas ainda estão nos servidores da Twitch, e destaca na barra de progresso
-quais trechos foram recuperados. Funciona no Firefox para computador e para Android.
+quais trechos foram recuperados. Funciona no Firefox (computador e Android) e no Chrome, Edge,
+Brave, Opera e outros navegadores baseados no Chromium.
 
 **[➜ Instalar pela loja do Firefox](https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/)** · [Read in English](README.en.md)
 
@@ -54,6 +56,20 @@ Também dá para baixar o mesmo `.xpi` assinado na página de [Releases](../../r
 instalar arrastando o arquivo para a janela do Firefox. Nesse caso, as atualizações também
 chegam pela loja.
 
+### Chrome, Edge, Brave e Opera
+
+A versão para Chrome ainda não está na Chrome Web Store. Para instalar:
+
+1. Na página de [Releases](../../releases/latest), baixe o arquivo
+   `vod_unmuter_for_twitch-chrome-X.Y.Z.zip` e descompacte numa pasta que você não vai apagar.
+2. Abra `chrome://extensions` (no Edge, `edge://extensions`).
+3. Ligue o **Modo do desenvolvedor**, no canto da página.
+4. Clique em **Carregar sem compactação** e escolha a pasta descompactada.
+
+A extensão fica instalada mesmo depois de fechar o navegador. Como não vem da loja, ela não se
+atualiza sozinha: para uma versão nova, baixe o zip novo e substitua a pasta. Requer Chrome 111 ou
+mais novo.
+
 ### A partir do código (para desenvolvedores)
 
 O código deste repositório não vem assinado, e o Firefox só instala de vez extensões assinadas
@@ -64,6 +80,9 @@ pela Mozilla. Por isso, carregar a partir do código serve só para testar ou mo
 3. Clique em **Carregar extensão temporária…** e escolha o arquivo `manifest.json`.
 
 A instalação temporária some quando o Firefox é fechado. Para uso no dia a dia, instale pela loja.
+
+No Chrome, rode `npm run build:chrome` e carregue a pasta `dist/chrome` com **Carregar sem
+compactação**.
 
 ## Como funciona
 
@@ -84,6 +103,20 @@ autorais, ele passa a se chamar `N-muted.ts`, mas por algum tempo o original con
 6. **Desenha o resultado.** O content script recebe o estado e desenha as faixas coloridas sobre
    a barra de progresso do player.
 
+### No Chrome
+
+O Chrome (Manifest V3) não permite que uma extensão altere a resposta de uma requisição de rede,
+então o passo 1 é feito de outro jeito. Os passos 2 a 6 são os mesmos, e a lógica fica em
+`chrome/core.js`, que não depende de nenhuma API de extensão.
+
+- O `chrome/inject.js` roda no contexto da própria página da Twitch (*MAIN world*), antes do
+  player carregar, e substitui o construtor `Worker`.
+- O player da Twitch baixa o vídeo dentro de um Web Worker. Quando ele cria esse worker, o código
+  da extensão roda primeiro lá dentro e troca o `fetch` por uma versão que reescreve a playlist e
+  aplica a rede de segurança.
+- O estado sai do worker por `postMessage`, passa pelo `chrome/bridge.js` (mundo isolado) e chega
+  ao service worker (`chrome/background.js`), que atualiza o ícone, o popup e o destaque na barra.
+
 ## Desenvolvimento
 
 Requer [Node.js](https://nodejs.org) 20 ou mais novo.
@@ -94,13 +127,16 @@ npm test         # roda os testes automáticos
 npm run lint     # valida a extensão com as regras da Mozilla
 npm start        # abre um Firefox limpo com a extensão carregada
 npm run build    # gera o .zip para enviar à loja (pasta web-ext-artifacts/)
+npm run build:chrome  # gera a versão Chrome em dist/chrome e o zip em dist/
 ```
 
 Os testes usam só o executor nativo do Node (`node:test`). O `background.js` roda num contexto
 isolado (`node:vm`) com uma API `browser` falsa e um CDN simulado, o que permite testar a troca
-de trechos, o cache das recargas e a rede de segurança sem abrir o navegador.
+de trechos, o cache das recargas e a rede de segurança sem abrir o navegador. O núcleo do Chrome
+(`chrome/core.js`) é testado direto no Node, com `fetch` e `Response` nativos.
 
-A cada push, o GitHub Actions roda os testes e o lint automaticamente.
+A cada push, o GitHub Actions roda os testes e o lint e gera a versão Chrome, que fica disponível
+para download na página da execução (artefato `chrome-extension`).
 
 ### Publicar uma versão nova
 
@@ -113,18 +149,21 @@ A cada push, o GitHub Actions roda os testes e o lint automaticamente.
    git push origin v1.0.2
    ```
 
-O workflow `release.yml` baixa da loja o `.xpi` assinado daquela versão, confere o SHA-256 e
-cria a release no GitHub com o arquivo anexado e as notas do CHANGELOG.
+O workflow `release.yml` baixa da loja o `.xpi` assinado daquela versão, confere o SHA-256, gera
+o zip da versão Chrome e publica os dois na release, com as notas do CHANGELOG. Se a release já
+existir, ele atualiza os arquivos e as notas.
 
 ### Estrutura
 
 ```
 manifest.json          Manifest V2 (Firefox): permissões, scripts e popup
-src/background.js      intercepta playlists, verifica e reescreve os trechos
+src/background.js      Firefox: intercepta playlists, verifica e reescreve os trechos
 src/playlist.js        leitura e reescrita da playlist HLS (código compartilhado)
 src/content.js/.css    destaque na barra de progresso do player
 popup/                 popup com o resumo e os interruptores
 _locales/              textos em português (pt_BR) e inglês (en)
+chrome/                versão Chrome (Manifest V3): núcleo, gancho no Worker, ponte, service worker, ícones
+scripts/build-chrome.mjs  monta dist/chrome a partir dos arquivos compartilhados + chrome/
 tests/                 testes automáticos (node --test)
 docs/                  imagens do README
 ```
@@ -139,7 +178,9 @@ nomes mudarem, a desmutação continua funcionando e só o seletor do destaque p
 
 - **WebExtensions API** (Manifest V2), com `webRequest` bloqueante e `filterResponseData`,
   recursos que só o Firefox oferece e que tornam possível reescrever a playlist em tempo real
-- **JavaScript** puro, sem frameworks nem etapa de build
+- **Chrome Manifest V3**, com service worker, content script no *MAIN world* e gancho no `fetch`
+  do Web Worker do player, já que o Chrome não deixa extensões alterarem respostas de rede
+- **JavaScript** puro, sem frameworks (o build do Chrome é um script de Node sem dependências)
 - **HLS** (HTTP Live Streaming), o formato de vídeo usado pela Twitch
 - **web-ext** para lint, execução e empacotamento
 - **node:test** e **GitHub Actions** para testes e integração contínua
