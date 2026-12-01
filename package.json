@@ -1,0 +1,33 @@
+{
+  "name": "twitch-vod-unmuter",
+  "version": "1.0.1",
+  "private": true,
+  "description": "Firefox extension that replaces muted segments in Twitch VODs with their unmuted versions and highlights them on the seekbar.",
+  "author": "Matheus Henrique Botta Dias Queiroz",
+  "license": "MPL-2.0",
+  "scripts": {
+    "test": "node --test \"tests/*.test.js\"",
+    "lint": "web-ext lint",
+    "build": "web-ext build",
+    "start": "web-ext run --start-url https://www.twitch.tv/videos"
+  },
+  "devDependencies": {
+    "web-ext": "^8.10.0"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "webExt": {
+    "ignoreFiles": [
+      "tests",
+      "docs",
+      "package.json",
+      "package-lock.json",
+      "CHANGELOG.md",
+      "README.en.md"
+    ],
+    "build": {
+      "overwriteDest": true
+    }
+  }
+}

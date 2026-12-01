@@ -1,0 +1,57 @@
+.tvu-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+/* Quando só achamos a área clicável da barra (mais alta que o trilho), desenha uma faixa fina no meio. */
+.tvu-overlay.tvu-floating {
+  top: 50%;
+  bottom: auto;
+  height: 5px;
+  transform: translateY(-50%);
+  border-radius: 3px;
+}
+
+.tvu-seg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+}
+
+.tvu-unmuted {
+  background: rgba(16, 214, 140, 0.85);
+}
+
+.tvu-available {
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(16, 214, 140, 0.9) 0 4px,
+    rgba(16, 214, 140, 0.35) 4px 8px
+  );
+}
+
+.tvu-muted {
+  background: rgba(255, 72, 72, 0.85);
+}
+
+.tvu-checking {
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.55) 0 4px,
+    rgba(255, 255, 255, 0.2) 4px 8px
+  );
+  background-size: 11.3px 11.3px;
+  animation: tvu-scan 0.8s linear infinite;
+}
+
+@keyframes tvu-scan {
+  to { background-position: 11.3px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tvu-checking { animation: none; }
+}

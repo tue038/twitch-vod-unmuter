@@ -1,0 +1,87 @@
+{
+  "extName": {
+    "message": "VOD Unmuter for Twitch"
+  },
+  "extDescription": {
+    "message": "Replaces muted segments in Twitch VODs with their unmuted versions while they are still on Twitch's servers, and highlights them on the seekbar."
+  },
+  "popupTagline": {
+    "message": "Recover muted audio in Twitch VODs"
+  },
+  "optEnabled": {
+    "message": "Unmute VODs"
+  },
+  "optEnabledHint": {
+    "message": "Swap muted segments when the original is available"
+  },
+  "optHighlight": {
+    "message": "Highlight the seekbar"
+  },
+  "optHighlightHint": {
+    "message": "Show which segments were recovered"
+  },
+  "reloadHint": {
+    "message": "Reload the VOD page to apply this change."
+  },
+  "statusDisabled": {
+    "message": "Unmuting is turned off."
+  },
+  "statusNotTwitch": {
+    "message": "Open a Twitch VOD to see its status here."
+  },
+  "statusNoVod": {
+    "message": "No VOD analysed in this tab yet. Open or reload a VOD."
+  },
+  "statusClean": {
+    "message": "This VOD has no muted segments."
+  },
+  "statusChecking": {
+    "message": "Checking muted segments… $DONE$ of $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "statusSummary": {
+    "message": "$GOOD$ of $TOTAL$ muted segments recovered",
+    "placeholders": {
+      "good": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "legendUnmuted": {
+    "message": "Unmuted"
+  },
+  "legendAvailable": {
+    "message": "Found late — reload to apply"
+  },
+  "legendMuted": {
+    "message": "Still muted"
+  },
+  "legendChecking": {
+    "message": "Checking"
+  },
+  "availableHint": {
+    "message": "Some segments were found after the video had already started. Reload the page to hear them."
+  },
+  "aboutTitle": {
+    "message": "How it works"
+  },
+  "about1": {
+    "message": "Unmuted segments are sometimes reachable for up to 24 hours after the stream ends, but Twitch can remove them at any time — sometimes within a couple of hours or sooner. This varies from VOD to VOD."
+  },
+  "about2": {
+    "message": "Don't expect muted segments to be unmuted if the VOD is more than 24 hours old."
+  },
+  "about3": {
+    "message": "This extension doesn't decide which segments are muted or whether an unmuted version exists. If a segment stays muted, the unmuted audio isn't on Twitch's servers and nothing can bring it back."
+  }
+}

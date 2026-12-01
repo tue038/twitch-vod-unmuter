@@ -1,0 +1,52 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header>
+    <img src="../icons/icon.svg" alt="" width="36" height="36">
+    <div>
+      <h1 data-i18n="extName"></h1>
+      <p data-i18n="popupTagline"></p>
+    </div>
+  </header>
+
+  <section id="status" class="status" aria-live="polite"></section>
+
+  <section class="toggles">
+    <label class="toggle">
+      <span>
+        <strong data-i18n="optEnabled"></strong>
+        <small data-i18n="optEnabledHint"></small>
+      </span>
+      <input type="checkbox" id="enabled">
+      <i aria-hidden="true"></i>
+    </label>
+    <label class="toggle">
+      <span>
+        <strong data-i18n="optHighlight"></strong>
+        <small data-i18n="optHighlightHint"></small>
+      </span>
+      <input type="checkbox" id="highlight">
+      <i aria-hidden="true"></i>
+    </label>
+  </section>
+
+  <p id="reloadHint" class="notice" data-i18n="reloadHint" hidden></p>
+
+  <details class="about">
+    <summary data-i18n="aboutTitle"></summary>
+    <ul>
+      <li data-i18n="about1"></li>
+      <li data-i18n="about2"></li>
+      <li data-i18n="about3"></li>
+    </ul>
+  </details>
+
+  <script src="../src/playlist.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

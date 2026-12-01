@@ -1,0 +1,87 @@
+{
+  "extName": {
+    "message": "VOD Unmuter para Twitch"
+  },
+  "extDescription": {
+    "message": "Substitui os trechos mutados dos VODs da Twitch pelas versões sem mute enquanto ainda estão nos servidores da Twitch e destaca esses trechos na barra de progresso."
+  },
+  "popupTagline": {
+    "message": "Recupera o áudio mutado de VODs da Twitch"
+  },
+  "optEnabled": {
+    "message": "Desmutar VODs"
+  },
+  "optEnabledHint": {
+    "message": "Troca os trechos mutados quando o original existe"
+  },
+  "optHighlight": {
+    "message": "Destacar na barra"
+  },
+  "optHighlightHint": {
+    "message": "Mostra quais trechos foram recuperados"
+  },
+  "reloadHint": {
+    "message": "Recarregue a página do VOD para aplicar a mudança."
+  },
+  "statusDisabled": {
+    "message": "A desmutação está desligada."
+  },
+  "statusNotTwitch": {
+    "message": "Abra um VOD da Twitch para ver o status aqui."
+  },
+  "statusNoVod": {
+    "message": "Nenhum VOD analisado nesta aba ainda. Abra ou recarregue um VOD."
+  },
+  "statusClean": {
+    "message": "Este VOD não tem trechos mutados."
+  },
+  "statusChecking": {
+    "message": "Verificando trechos mutados… $DONE$ de $TOTAL$",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "statusSummary": {
+    "message": "$GOOD$ de $TOTAL$ trechos mutados recuperados",
+    "placeholders": {
+      "good": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "legendUnmuted": {
+    "message": "Desmutado"
+  },
+  "legendAvailable": {
+    "message": "Achado depois — recarregue"
+  },
+  "legendMuted": {
+    "message": "Continua mutado"
+  },
+  "legendChecking": {
+    "message": "Verificando"
+  },
+  "availableHint": {
+    "message": "Alguns trechos foram encontrados depois que o vídeo já tinha começado. Recarregue a página para ouvi-los."
+  },
+  "aboutTitle": {
+    "message": "Como funciona"
+  },
+  "about1": {
+    "message": "As versões sem mute às vezes ficam acessíveis por até 24 horas depois do fim da live, mas a Twitch pode removê-las a qualquer momento — às vezes em poucas horas ou menos. Isso varia de VOD para VOD."
+  },
+  "about2": {
+    "message": "Em VODs com mais de 24 horas, não espere que os trechos mutados sejam recuperados."
+  },
+  "about3": {
+    "message": "A extensão não decide quais trechos são mutados nem se existe versão sem mute. Se um trecho continua mutado, o áudio original não está mais nos servidores da Twitch e nada pode trazê-lo de volta."
+  }
+}
