@@ -2,11 +2,13 @@
 
 [![Firefox Add-ons](https://img.shields.io/amo/v/vod-unmuter-for-twitch?label=Firefox%20Add-ons&logo=firefoxbrowser&logoColor=white&color=FF7139)](https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/)
 [![Users](https://img.shields.io/amo/users/vod-unmuter-for-twitch)](https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/)
+![Chrome 111+](https://img.shields.io/badge/Chrome-111%2B-4285F4?logo=googlechrome&logoColor=white)
 ![License MPL 2.0](https://img.shields.io/badge/license-MPL%202.0-blue)
 
-A Firefox extension that replaces muted segments in Twitch VODs with their original-audio
+A Firefox and Chrome extension that replaces muted segments in Twitch VODs with their original-audio
 versions while they are still on Twitch's servers, and highlights the recovered segments on the
-player's seekbar. Works on Firefox for desktop and Android.
+player's seekbar. Works on Firefox (desktop and Android) and on Chrome, Edge, Brave, Opera and other
+Chromium-based browsers.
 
 **[➜ Get it on Firefox Add-ons](https://addons.mozilla.org/firefox/addon/vod-unmuter-for-twitch/)** · [Leia em português](README.md)
 
@@ -53,6 +55,18 @@ Firefox 140+ for desktop and on Firefox for Android.
 The same signed `.xpi` is also attached to each [release](../../releases/latest): drag it into a
 Firefox window to install. Updates still arrive through the store.
 
+### Chrome, Edge, Brave and Opera
+
+The Chrome version is not on the Chrome Web Store yet. To install it:
+
+1. From the [Releases](../../releases/latest) page, download `vod_unmuter_for_twitch-chrome-X.Y.Z.zip`
+   and unzip it into a folder you will keep.
+2. Open `chrome://extensions` (`edge://extensions` on Edge) and turn on **Developer mode**.
+3. Click **Load unpacked** and pick the unzipped folder.
+
+It stays installed after restarting the browser, but it doesn't update itself: for a new version,
+download the new zip and replace the folder. Requires Chrome 111 or newer.
+
 ### From source (for developers)
 
 The code in this repository is unsigned, and regular Firefox only installs Mozilla-signed
@@ -63,6 +77,7 @@ extensions permanently. Loading from source is only meant for testing or modifyi
 3. Click **Load Temporary Add-on…** and pick `manifest.json`.
 
 Temporary add-ons are removed when Firefox closes. For everyday use, install from the store.
+For Chrome, run `npm run build:chrome` and load `dist/chrome` with **Load unpacked**.
 
 ## How it works
 
@@ -80,6 +95,12 @@ original often stays on the server for a while.
    network errors), the request is redirected to the muted version.
 6. **Draw the result:** the content script paints colored ranges over the seekbar.
 
+**On Chrome**, Manifest V3 doesn't let extensions modify network responses, so step 1 works
+differently: `chrome/inject.js` runs in the page's *MAIN world* before the player loads and wraps
+the `Worker` constructor. When Twitch's player creates the Web Worker that downloads the video,
+the extension's code runs first inside it and swaps `fetch` for one that rewrites the playlist and
+applies the safety net. Steps 2–6 are shared logic in `chrome/core.js`, which uses no extension APIs.
+
 ## Development
 
 Requires [Node.js](https://nodejs.org) 20+.
@@ -90,6 +111,7 @@ npm test         # runs the automated tests
 npm run lint     # validates the extension against Mozilla's rules
 npm start        # opens a clean Firefox profile with the extension loaded
 npm run build    # builds the .zip for the add-on store (web-ext-artifacts/)
+npm run build:chrome  # builds the Chrome version in dist/chrome and its zip in dist/
 ```
 
 Tests use Node's built-in runner (`node:test`). `background.js` runs in an isolated `node:vm`
