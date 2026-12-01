@@ -1,8 +1,9 @@
 name: Release
 
-# Baixa da loja da Mozilla o .xpi assinado de uma versão e cria a release no GitHub
-# com ele anexado e as notas do CHANGELOG. Roda ao enviar uma tag "vX.Y.Z" ou pelo
-# botão "Run workflow" na aba Actions (informando a versão).
+# Baixa da loja da Mozilla o .xpi assinado de uma versão, gera o zip da versão Chrome e
+# publica os dois numa release do GitHub com as notas do CHANGELOG. Roda ao enviar uma
+# tag "vX.Y.Z" ou pelo botão "Run workflow" na aba Actions (informando a versão).
+# Se a release já existir, os arquivos e as notas dela são atualizados.
 
 on:
   push:
@@ -57,6 +58,15 @@ jobs:
           unzip -l "$XPI" | grep -q "META-INF/mozilla.rsa" || { echo "::error::O .xpi não está assinado"; exit 1; }
           echo "SHA256=$ACTUAL" >> "$GITHUB_ENV"
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Gerar a versão Chrome
+        run: |
+          node scripts/build-chrome.mjs
+          echo "CHROME_ZIP=dist/vod_unmuter_for_twitch-chrome-$VERSION.zip" >> "$GITHUB_ENV"
+
       - name: Montar as notas da release
         run: |
           CHANGES="$(awk -v v="## $VERSION" '$0==v{f=1;next} /^## /{f=0} f' CHANGELOG.md)"
@@ -68,26 +78,31 @@ jobs:
 
           Requer Firefox 140 ou mais novo (computador) ou Firefox para Android.
 
+          ### Chrome, Edge, Brave, Opera
+
+          Baixe o \`vod_unmuter_for_twitch-chrome-$VERSION.zip\`, descompacte, abra \`chrome://extensions\`, ligue o **Modo do desenvolvedor** e clique em **Carregar sem compactação**, escolhendo a pasta descompactada. Requer Chrome 111 ou mais novo.
+
           ## Novidades da $VERSION
           $CHANGES
 
           ---
 
-          **English:** install from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/$AMO_SLUG/) (recommended, auto-updates) or drag the Mozilla-signed \`.xpi\` below into a Firefox window. See [CHANGELOG.md](CHANGELOG.md) for details.
+          **English:** Firefox: install from [Firefox Add-ons](https://addons.mozilla.org/firefox/addon/$AMO_SLUG/) (recommended, auto-updates) or drag the Mozilla-signed \`.xpi\` below into a Firefox window. Chrome/Edge/Brave: unzip the \`-chrome\` zip and use **Load unpacked** in \`chrome://extensions\` with Developer mode on. See [CHANGELOG.md](CHANGELOG.md) for details.
 
           SHA-256: \`$SHA256\`
           EOF
           cat notes.md
 
-      - name: Criar a release
+      - name: Criar ou atualizar a release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "::error::A release $TAG já existe"
-            exit 1
+            gh release upload "$TAG" "$XPI" "$CHROME_ZIP" --clobber
+            gh release edit "$TAG" --notes-file notes.md
+          else
+            gh release create "$TAG" "$XPI" "$CHROME_ZIP" \
+              --title "$TAG" \
+              --notes-file notes.md \
+              --target "$GITHUB_SHA"
           fi
-          gh release create "$TAG" "$XPI" \
-            --title "$TAG" \
-            --notes-file notes.md \
-            --target "$GITHUB_SHA"

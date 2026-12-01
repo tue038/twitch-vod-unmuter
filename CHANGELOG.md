@@ -2,6 +2,8 @@
 
 ## 1.0.1
 
+- Versão para Chrome, Edge, Brave e outros navegadores baseados no Chromium (Manifest V3).
+
 - Se a Twitch apagar um trecho recuperado durante a reprodução, o player recebe a versão mutada
   em vez de parar com o "Erro #2000".
 - Recargas da playlist reaproveitam os resultados já verificados e respondem em até 2 segundos.
