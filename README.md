@@ -106,7 +106,8 @@ A cada push, o GitHub Actions roda os testes e o lint automaticamente.
 
 1. Aumente `version` no `manifest.json` (e no `package.json`) e descreva as mudanças no `CHANGELOG.md`.
 2. Rode `npm run build` e envie o zip em addons.mozilla.org. Espere a versão ser aprovada.
-3. Crie e envie a tag:
+3. Na aba **Actions** do GitHub, abra o workflow **Release**, clique em **Run workflow** e
+   informe a versão (ex.: `1.0.2`). Ou, pelo terminal, envie a tag:
    ```bash
    git tag v1.0.2
    git push origin v1.0.2

@@ -1,11 +1,17 @@
 name: Release
 
-# Ao enviar uma tag "vX.Y.Z", baixa da loja da Mozilla o .xpi assinado dessa versão
-# e cria a release no GitHub com ele anexado e as notas do CHANGELOG.
+# Baixa da loja da Mozilla o .xpi assinado de uma versão e cria a release no GitHub
+# com ele anexado e as notas do CHANGELOG. Roda ao enviar uma tag "vX.Y.Z" ou pelo
+# botão "Run workflow" na aba Actions (informando a versão).
 
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versão a publicar (igual ao manifest.json), ex.: 1.0.1"
+        required: true
 
 permissions:
   contents: write
@@ -20,14 +26,17 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Conferir a versão
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
+          if [ -n "$INPUT_VERSION" ]; then VERSION="${INPUT_VERSION#v}"; else VERSION="${GITHUB_REF_NAME#v}"; fi
           MANIFEST="$(jq -r .version manifest.json)"
           if [ "$VERSION" != "$MANIFEST" ]; then
-            echo "::error::A tag $GITHUB_REF_NAME não bate com a versão do manifest.json ($MANIFEST)"
+            echo "::error::A versão v$VERSION não bate com a do manifest.json ($MANIFEST)"
             exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          echo "TAG=v$VERSION" >> "$GITHUB_ENV"
           echo "XPI=vod_unmuter_for_twitch-$VERSION.xpi" >> "$GITHUB_ENV"
 
       - name: Baixar o .xpi assinado da loja
@@ -74,7 +83,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" "$XPI" \
-            --title "$GITHUB_REF_NAME" \
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "::error::A release $TAG já existe"
+            exit 1
+          fi
+          gh release create "$TAG" "$XPI" \
+            --title "$TAG" \
             --notes-file notes.md \
-            --verify-tag
+            --target "$GITHUB_SHA"
